@@ -798,7 +798,7 @@ function setTargets(o){const s=S.settings;if(o.team!==undefined)s.teamTarget=o.t
 function vSettings(){const st=S.settings;
   const tags=(key,label)=>`<div class="card"><h3>${label}</h3>${st[key].map((x,i)=>`<span class="tag">${esc(x)}<button title="Remove" onclick="delItem('${key}',${i})">×</button></span>`).join('')}<div class="addrow"><input id="add_${key}" placeholder="Add new…" onkeydown="if(event.key==='Enter')addItem('${key}')"><button class="btn p" onclick="addItem('${key}')">Add</button></div></div>`;
   return `<h1>Settings</h1><p class="sub">Everything here changes the drop-downs and dashboard automatically.</p>
-  <div class="card" style="margin-bottom:14px"><h3>Appearance &amp; profile</h3><label style="max-width:320px">Your name <span class="hint">(shown in the daily greeting)</span><input value="${esc(st.myName||'')}" placeholder="e.g. Jaison" onchange="setMyName(this.value)"></label><div class="tabs">${[['light','Light'],['dark','Dark'],['system','Match device']].map(x=>`<button class="${themePref()===x[0]?'on':''}" onclick="setTheme('${x[0]}')">${x[1]}</button>`).join('')}</div></div>
+  <div class="card" style="margin-bottom:14px"><h3>Appearance &amp; profile</h3><label style="max-width:320px">Your name <span class="hint">(shown in the daily greeting)</span><input value="${esc(st.myName||'')}" placeholder="e.g. Jaison" onchange="setMyName(this.value)"></label>${MODE==='cloud'?`<label style="flex-direction:row;display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" style="width:auto" ${st.aiAuto!==false?'checked':''} onchange="setAiAuto(this.checked)"> Auto-polish my notes with AI when I save <span class="hint">(your original wording is kept in the history)</span></label>`:''}<div class="tabs">${[['light','Light'],['dark','Dark'],['system','Match device']].map(x=>`<button class="${themePref()===x[0]?'on':''}" onclick="setTheme('${x[0]}')">${x[1]}</button>`).join('')}</div></div>
   <div class="grid g2">${tags('industries','Industries')}${tags('sectors','Sectors')}${tags('ownerships','Ownership types')}${tags('channels','Contact channels')}</div>
   <div class="card" style="margin-top:14px"><h3>Targets</h3><div class="grid3" style="max-width:700px">
     <label>Team yearly target (RMB)<input type="number" value="${st.teamTarget}" onchange="setTargets({team:+this.value})"></label>
@@ -949,7 +949,7 @@ function openLog(o={}){o=o||{};const c=o.companyId?co(o.companyId):null;let p=o.
   <label>LinkedIn URL (optional)<input id="f_li" placeholder="https://www.linkedin.com/in/…"></label>
   <div class="hint">How did you reach them?</div><div class="radios">${st.channels.map((x,i)=>`<label><input type="radio" name="ch" value="${x}" ${i===0?'checked':''}><span>${x}</span></label>`).join('')}</div>
   <div class="grid2"><label>Outcome<select id="f_out" onchange="onOutcome()">${st.outcomes.map(x=>`<option>${esc(x.name)}</option>`).join('')}</select></label><label>Date<input type="date" id="f_date" value="${todayISO()}" onchange="onOutcome()"></label></div>
-  <label>What was discussed <button type="button" class="btn sm ai" style="float:right;margin-top:-4px" onclick="aiTidy()">AI · Tidy notes</button><textarea id="f_notes" placeholder="Key points, needs, budget, competitors, who decides…"></textarea></label>
+  <label>What was discussed <span style="float:right;margin-top:-4px"><a id="aiundo" style="display:none;font-size:12px;margin-right:10px;cursor:pointer;color:var(--accent)" onclick="aiUndo()">Undo</a><button type="button" id="aibtn" class="btn sm ai" onclick="aiTidy()">AI · Polish notes</button></span><textarea id="f_notes" placeholder="Key points, needs, budget, competitors, who decides…"></textarea></label>
   <div class="hint">Next step</div><div class="chips">${['Call back','Send brochure','Send quotation','Technical meeting','Site visit','WeChat reminder','Introduce to manager'].map(x=>`<span class="chip" onclick="$('#f_step').value='${x}'">${x}</span>`).join('')}</div>
   <div class="grid2"><label>Next step<input id="f_step" placeholder="What exactly will you do next?"></label><label>Next follow-up date <span class="hint">(auto-filled — change if needed)</span><input type="date" id="f_next" oninput="LOGSTATE.touched=true"></label></div>
   <div class="chips" style="margin-top:-6px">${[['+1 day',1],['+2 days',2],['+3 days',3],['+1 week',7],['+2 weeks',14],['+1 month',30]].map(x=>`<span class="chip" onclick="setNext(${x[1]})">${x[0]}</span>`).join('')}</div>
@@ -970,11 +970,35 @@ function onOutcome(){const r=S.settings.outcomes.find(x=>x.name===$('#f_out').va
   if(!LOGSTATE.touched)$('#f_next').value=r.days?addD(r.days,$('#f_date').value||todayISO()):'';
   if(r.stage==='Won'&&c&&c.value&&!$('#f_val').value)$('#f_val').value=c.value}
 function setNext(n){LOGSTATE.touched=true;$('#f_next').value=addD(n,$('#f_date').value||todayISO())}
-function aiTidy(){const t=$('#f_notes').value.trim();if(!t)return toast('Type a few rough notes first');
+/* ---- AI polish (Gemini via private Supabase function; key never in this page) ---- */
+let AI_BUSY=false;
+async function aiCall(payload){await ensureAuth();const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
+  try{const r=await fetch(CL.url+'/functions/v1/polish-notes',{method:'POST',signal:ctl.signal,headers:{apikey:CL.key,Authorization:'Bearer '+AUTH.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('AI error '+r.status));return j}
+  catch(e){if(e.name==='AbortError')throw new Error('AI took too long');throw e}finally{clearTimeout(to)}}
+function aiCtx(){const g=id=>{const e=$('#'+id);return e?e.value.trim():''};const ch=document.querySelector('input[name=ch]:checked');
+  return{text:g('f_notes'),company:g('f_company'),outcome:g('f_out'),channel:ch?ch.value:'',nextStep:g('f_step')}}
+async function aiPolish(silent){const x=aiCtx();if(!x.text||AI_BUSY)return false;AI_BUSY=true;
+  const b=$('#aibtn');if(b){b.disabled=true;b.textContent='AI · Polishing…'}
+  try{const j=await aiCall(x);if(!j.notes)throw new Error('Empty answer');
+    LOGSTATE.raw=LOGSTATE.raw||x.text;LOGSTATE.polished=true;$('#f_notes').value=j.notes;
+    if(j.nextStep&&!$('#f_step').value)$('#f_step').value=j.nextStep;
+    const u=$('#aiundo');if(u)u.style.display='inline';if(!silent)toast('Notes polished — check and Save');return true}
+  catch(e){if(!silent)toast(/not set yet/.test(e.message)?'AI key is not connected yet — using simple tidy':'AI unavailable ('+e.message+') — using simple tidy');
+    if(!silent)ruleTidy();return false}
+  finally{AI_BUSY=false;if(b){b.disabled=false;b.textContent='AI · Polish notes'}}}
+function aiUndo(){if(LOGSTATE.raw){$('#f_notes').value=LOGSTATE.raw;LOGSTATE.polished=false;LOGSTATE.raw=null;$('#aiundo').style.display='none';toast('Original notes restored')}}
+function setAiAuto(v){S.settings.aiAuto=!!v;save();toast(v?'Auto-polish on':'Auto-polish off')}
+function aiTidy(){if(MODE==='cloud')return aiPolish(false);ruleTidy(true)}
+function ruleTidy(note){const t=$('#f_notes').value.trim();if(!t)return toast('Type a few rough notes first');
   const pts=t.split(/[\n.;。]+/).map(s=>s.trim()).filter(Boolean).map(s=>'• '+s[0].toUpperCase()+s.slice(1));$('#f_notes').value=pts.join('\n');
   if(!$('#f_step').value)$('#f_step').value=S.settings.outcomes.find(x=>x.name===$('#f_out').value).days<=2?'Call back':'Send follow-up email';
-  toast('Prototype: simple rules. Real AI (free tier) will rewrite & summarise in phase 2.')}
-function saveLog(again){const v=id=>($('#'+id).value||'').trim();const name=v('f_company');if(!name)return toast('Enter the company name');
+  if(note)toast('Simple tidy (AI polish works on the online version)')}
+async function saveLog(again){
+  if(MODE==='cloud'&&S.settings.aiAuto!==false&&!LOGSTATE.polished&&$('#f_notes')&&$('#f_notes').value.trim().length>15&&!AI_BUSY){
+    toast('Polishing your notes…');await aiPolish(true)}
+  saveLog2(again)}
+function saveLog2(again){const v=id=>($('#'+id).value||'').trim();const name=v('f_company');if(!name)return toast('Enter the company name');
   const cn=v('f_contact');if(!cn)return toast('Enter the contact person’s name');
   let c=S.companies.find(x=>x.name.toLowerCase()===name.toLowerCase());
   if(!c){if(!v('f_state')||!v('f_city'))return toast('New company: please fill state and city');
@@ -984,6 +1008,7 @@ function saveLog(again){const v=id=>($('#'+id).value||'').trim();const name=v('f
   p.title=v('f_title')||p.title;p.phone=v('f_phone')||p.phone;p.email=v('f_email')||p.email;p.linkedin=v('f_li')||p.linkedin;
   const a={id:uid(),companyId:c.id,contactId:p.id,date:v('f_date')||todayISO(),channel:document.querySelector('input[name=ch]:checked').value,outcome:v('f_out'),notes:v('f_notes'),nextStep:v('f_step'),nextDate:v('f_next')||null,
     stage:v('f_stage'),value:+v('f_val')||0,ts:new Date().toISOString()};
+  if(LOGSTATE.raw&&LOGSTATE.raw!==a.notes)a.raw=LOGSTATE.raw;
   S.activities.push(a);applyAct(S,a);save();
   toast(`Saved · next follow-up ${a.nextDate?fmtD(a.nextDate):'not set'}`);
   if(again){openLog()}else{closeModal()}render();if($('#drawer').classList.contains('open'))openCompany(c.id)}
