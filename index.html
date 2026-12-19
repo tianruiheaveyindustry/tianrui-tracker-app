@@ -220,6 +220,32 @@ details.more>summary:before{content:"▸";color:var(--accent);transition:transfo
 details.more[open]>summary:before{transform:rotate(90deg)}
 details.more>summary small{color:var(--muted);font-weight:400}
 @media print{.printlogo{display:block!important;margin-bottom:8px}aside,.top,.noprint,.slicers{display:none!important}#view{padding:0}body{background:#fff}}
+/* ---- premium polish ---- */
+input[type=password]{font:inherit;color:var(--ink);padding:9px 42px 9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);width:100%}
+input[type=password]:focus{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:-1px}
+#loginov{background:radial-gradient(1100px 520px at 50% -8%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 70%),var(--bg)!important}
+#loginov form{box-shadow:0 30px 80px rgba(0,0,0,.28);border-radius:18px;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+#loginov input:not([type=password]){padding:9px 10px;width:100%}
+.pwwrap{position:relative;margin:4px 0 16px}.pwwrap input{margin:0!important}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:none;color:var(--muted);border-radius:8px;display:grid;place-items:center}
+.eye:hover{background:var(--surface2);color:var(--ink)}.eye.on{color:var(--accent)}
+.brief{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:14px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 13%,var(--surface)),var(--surface) 75%);line-height:1.5}
+.brief .bi{color:var(--accent);font-size:18px;line-height:1.3}.brief b{display:block;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--accent);margin-bottom:1px}
+.xdel{float:right;border:0;background:none;color:var(--muted);font-size:12px;padding:0 4px;border-radius:4px;opacity:.55}.xdel:hover{color:var(--red);opacity:1;background:color-mix(in srgb,var(--red) 10%,transparent)}
+.btn,nav a,.card,.task,.kcard,.chip{transition:background .15s,border-color .15s,box-shadow .2s,transform .15s,filter .15s}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn.p{box-shadow:0 1px 2px rgba(0,0,0,.2),0 6px 16px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
+.card:hover{box-shadow:0 2px 4px rgba(16,24,40,.06),0 14px 30px -18px rgba(16,24,40,.45)}
+.kpi{position:relative;overflow:hidden}.kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 20%,transparent))}
+nav a.on{box-shadow:inset 3px 0 0 var(--accent)}
+.task:hover,.kcard:hover{transform:translateY(-1px)}
+button:focus-visible,a:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.modal{animation:rise .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+::selection{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+@media(max-width:1000px){.logo .lgt{display:none}.logo{padding:4px 0 14px!important}.logo .lg{padding:4px 6px;overflow:hidden;width:44px;margin:0 auto}.logo .lg img{width:auto;max-width:none;height:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -416,17 +442,18 @@ function showLogin(msg,first){let o=$('#loginov');if(!o){o=document.createElemen
   o.innerHTML=`<form class="card" style="width:min(380px,100%);padding:28px" onsubmit="doLogin(event,${first?1:0})"><div style="text-align:center;margin-bottom:14px"><img src="logo.webp" alt="Tianrui Heavy Industry" style="height:54px;max-width:100%;object-fit:contain"><h2 style="margin:10px 0 2px">Customer Follow-up Tracker</h2><div class="hint">${first?'Create your login (first time only)':'Sign in to your private tracker'}</div></div>
    ${msg?`<div class="warn bad" style="margin:0 0 12px">${esc(msg)}</div>`:''}
    <label class="hint">Username</label><input id="lg_u" autocomplete="username" autofocus style="width:100%;margin:4px 0 12px">
-   <label class="hint">Password${first?' (at least 8 characters)':''}</label><input id="lg_p" type="password" autocomplete="${first?'new-password':'current-password'}" style="width:100%;margin:4px 0 16px">
+   <label class="hint">Password${first?' (at least 8 characters)':''}</label><div class="pwwrap"><input id="lg_p" type="password" autocomplete="${first?'new-password':'current-password'}"><button type="button" class="eye" aria-label="Show password" title="Show / hide password" onclick="togglePw()"><svg id="eyeico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
    ${first?`<label class="hint">Repeat password</label><input id="lg_p2" type="password" autocomplete="new-password" style="width:100%;margin:4px 0 16px">`:''}
    <button class="btn p" style="width:100%;justify-content:center" id="lg_b">${first?'Create login':'Sign in'}</button>
-   <div class="hint" style="text-align:center;margin-top:12px"><a href="#" onclick="showLogin('',${first?0:1});return false">${first?'Back to sign in':'First time? Create the login'}</a></div></form>`;
+   <div class="hint" style="text-align:center;margin-top:14px">Private tracker · your data is encrypted and visible only to you</div></form>`;
   setTimeout(()=>{const u=$('#lg_u');if(u)u.focus()},50)}
+function togglePw(){const i=$('#lg_p'),show=i.type==='password';i.type=show?'text':'password';const b=$('#loginov .eye');b.setAttribute('aria-label',show?'Hide password':'Show password');b.classList.toggle('on',show);$('#eyeico').innerHTML=show?'<path d="M17.9 17.9A10.5 10.5 0 0 1 12 19C5.5 19 1.5 12 1.5 12a18.7 18.7 0 0 1 4.6-5.4M9.9 5.2A9.6 9.6 0 0 1 12 5c6.5 0 10.5 7 10.5 7a18.8 18.8 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>':'<path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/>';i.focus()}
 async function doLogin(ev,first){ev.preventDefault();const u=$('#lg_u').value.trim(),p=$('#lg_p').value,b=$('#lg_b');
   if(!u||!p)return showLogin('Enter a username and password.',first);if(first){if(p.length<8)return showLogin('Use at least 8 characters for the password.',1);if(p!==$('#lg_p2').value)return showLogin('The two passwords do not match.',1)}
   b.disabled=true;b.textContent='Please wait…';
   try{const j=first?await authCall('signup',{email:uemail(u),password:p}):await authCall('token?grant_type=password',{email:uemail(u),password:p});
     if(!j.access_token)throw new Error('Could not sign in — try again.');authSet(j);const had=S&&DIRTY;$('#loginov').remove();if(had){setBadge('saving');cloudPush()}else cloudBoot()}
-  catch(e){showLogin(e.message,first)}}
+  catch(e){showLogin(e.message,first);$('#lg_u').value=u;$('#lg_p').focus()}}
 function logout(){if(DIRTY&&!confirm('Some changes are still saving. Sign out anyway?'))return;AUTH=null;try{localStorage.removeItem(AUTHKEY)}catch(e){}location.reload()}
 async function cloudBoot(){MODE='cloud';authLoad();if(!AUTH){showLogin();return}setBadge('load');
   try{await cloudLoad();setBadge('saved');render()}catch(e){if(e.auth){showLogin(AUTH===null?'':'Please sign in again.')}else{S=S||emptyState();setBadge('error');toast('Could not load: '+e.message);$('#view').innerHTML='<div class="card" style="margin:24px"><h3>Could not reach the database</h3><p>'+esc(e.message)+'</p><button class="btn p" onclick="cloudBoot()">Try again</button></div>'}}}
@@ -490,7 +517,8 @@ function vToday(){
      <div class="due ${d<0?'r':d===0?'a':''}">${d<0?-d+'d overdue':d===0?'Today':d===1?'Tomorrow':fmtD(c.nextDate)}</div>
      <div class="acts">${p.phone?`<a class="btn sm" href="tel:${esc(p.phone)}" title="${esc(p.phone)}">Call</a>`:''}<button class="btn sm" onclick="openEmail(${c.id})">Email</button><button class="btn sm p" onclick="openLog({companyId:${c.id},contactId:${p.id||0}})">Log</button><button class="btn sm" title="Snooze 1 day" onclick="snooze(${c.id})">+1d</button></div></div>`};
   const sec=(t,l,cl)=>l.length?`<div class="sec ${cl||''}">${t} <span class="c">${l.length}</span></div>${l.slice().sort((a,b)=>SC[b.id].score-SC[a.id].score||prio(a)-prio(b)||(b.value||0)-(a.value||0)).slice(0,t==='Next 7 days'?8:50).map(c=>task(c,cl==='red'?'od':t==='Due today'?'td':'')).join('')}${l.length>8&&t==='Next 7 days'?`<div class="hint" style="margin:4px 4px 0">+${l.length-8} more this week — filter Companies by “Next 7 days”</div>`:''}`:'';
-  return `<div class="hero"><div><h1>Good ${new Date().getHours()<12?'morning':new Date().getHours()<18?'afternoon':'evening'}</h1><p class="sub">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} — here is exactly who to contact today.</p></div><div class="mission"><b>Today's mission</b><br>${Math.max(0,st.dailyGoal-callsToday)} touches to go · ${od.length+td.length} follow-ups waiting</div></div>
+  return `<div class="hero"><div><h1>Good ${new Date().getHours()<12?'morning':new Date().getHours()<18?'afternoon':'evening'}${who()?', '+esc(who()):''}</h1><p class="sub">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} — here is exactly who to contact today.</p></div><div class="mission"><b>Today's mission</b><br>${Math.max(0,st.dailyGoal-callsToday)} touches to go · ${od.length+td.length} follow-ups waiting</div></div>
+  <div class="brief"><span class="bi">✦</span><div><b>Your briefing</b><div>${esc(briefing())}</div></div></div>
   <div class="grid g3">
    <div class="card kpi g k1"><div class="l">Calls / touches today</div><div class="v">${callsToday} <span style="font-size:15px;color:var(--mute)">/ ${st.dailyGoal}</span></div><div class="prog"><i style="width:${Math.min(100,callsToday/st.dailyGoal*100)}%"></i></div><div class="d">${Math.max(0,st.dailyGoal-callsToday)} more to hit your daily goal</div></div>
    <div class="card kpi g k2"><div class="l">Won this month vs target</div><div class="v">${mshort(ms.won)} <span style="font-size:15px;color:var(--mute)">/ ${mshort(mt)}</span></div><div class="prog"><i style="width:${pct}%"></i></div><div class="d">${dl} days left · need ${mshort(gap/Math.max(1,dl))} per day</div></div>
@@ -615,11 +643,65 @@ function openCompany(id){const c=co(id);if(!c)return;const L=cts(id),A=acts(id);
   <div style="margin:6px 0 12px"><span class="pill s-${cls(c.stage)}">${c.stage}</span> <span class="hint">· ${esc(c.industry)} · ${esc(c.sector)} · ${esc(c.ownership)} · ${esc(c.city)}, ${esc(c.state)}</span></div>
   <div class="card" style="background:var(--brand-l);border:0"><b>Next:</b> ${esc(c.nextStep||'—')} · ${dueTxt(c.nextDate)}${c.value?`<br><span class="hint">Deal value: ${money(c.value)}</span>`:''}</div>
   ${(()=>{const r=scorer()(c);return `<div class="card" style="margin-bottom:10px"><div style="display:flex;align-items:center;gap:12px"><span class="sc ${scoreCls(r.score)}">${r.score}</span><div><b>Priority score ${r.score}/100</b><div class="hint">${r.parts.length?r.parts.map(x=>esc(x.why)+' '+(x.pts>0?'+':'')+x.pts).join(' · '):'Nothing pressing'}</div></div></div></div>`})()}
-  <div style="display:flex;gap:8px;margin:12px 0"><button class="btn p" onclick="openLog({companyId:${id}})">Log activity</button><button class="btn" onclick="openLog({companyId:${id},contactId:-1})">+ Add person</button><button class="btn" onclick="openEmail(${id})">Draft email</button></div>
-  <h3>People (${L.length})</h3>${L.map(p=>`<div class="ct"><div class="av">${esc(p.name[0])}</div><div style="flex:1"><b>${esc(p.name)}</b> <span class="hint">${esc(p.title)}</span><div class="hint">${esc(p.phone)} · ${esc(p.email)}</div></div><a class="btn sm" href="tel:${esc(p.phone)}">Call</a><button class="btn sm p" onclick="openLog({companyId:${id},contactId:${p.id}})">Log</button></div>`).join('')}
-  <h3 style="margin-top:20px">History (${A.length})</h3><div class="tl">${A.map(a=>`<div class="it"><div class="when">${fmtD(a.date)} · ${a.channel} · ${esc((ct(a.contactId)||{}).name||'')}</div><div><b>${esc(a.outcome)}</b>${a.value?` · ${money(a.value)}`:''}</div>${a.notes?`<div>${esc(a.notes)}</div>`:''}<div class="hint">Next: ${esc(a.nextStep||'—')} ${a.nextDate?'('+fmtD(a.nextDate)+')':''}</div></div>`).join('')}</div>`;
+  <div style="display:flex;gap:8px;margin:12px 0"><button class="btn p" onclick="openLog({companyId:${id}})">Log activity</button><button class="btn" onclick="openLog({companyId:${id},contactId:-1})">+ Add person</button><button class="btn" onclick="openEmail(${id})">Draft email</button><button class="btn" onclick="editCompany(${id})">Edit</button></div>
+  <h3>People (${L.length})</h3>${L.map(p=>`<div class="ct"><div class="av">${esc((p.name||'?')[0])}</div><div style="flex:1;min-width:0"><b>${esc(p.name)}</b> <span class="hint">${esc(p.title)}</span><div class="hint" style="overflow-wrap:anywhere">${esc(p.phone)}${p.phone&&p.email?' · ':''}${esc(p.email)}</div></div><button class="btn sm" title="Edit person" onclick="editContact(${p.id})">Edit</button>${p.phone?`<a class="btn sm" href="tel:${esc(p.phone)}">Call</a>`:''}<button class="btn sm p" onclick="openLog({companyId:${id},contactId:${p.id}})">Log</button></div>`).join('')}
+  <h3 style="margin-top:20px">History (${A.length})</h3><div class="tl">${A.map(a=>`<div class="it"><div class="when">${fmtD(a.date)} · ${a.channel} · ${esc((ct(a.contactId)||{}).name||'')}<button class="xdel" title="Delete this entry" onclick="deleteActivity(${a.id})">Delete</button></div><div><b>${esc(a.outcome)}</b>${a.value?` · ${money(a.value)}`:''}</div>${a.notes?`<div>${esc(a.notes)}</div>`:''}<div class="hint">Next: ${esc(a.nextStep||'—')} ${a.nextDate?'('+fmtD(a.nextDate)+')':''}</div></div>`).join('')}</div>`;
   $('#drawer').classList.add('open')}
 function closeDrawer(){$('#drawer').classList.remove('open')}
+
+/* ============ EDIT / DELETE (fix typos, merge mistakes) ============ */
+function editCompany(id){const c=co(id),st=S.settings;if(!c)return;
+  modal(`<h2>Edit company</h2><label>Company name<input id="e_name" value="${esc(c.name)}"></label>
+  <div class="grid3"><label>Industry<select id="e_ind">${opts(st.industries,c.industry)}</select></label><label>Sector<select id="e_sec">${opts(st.sectors,c.sector)}</select></label><label>Ownership<select id="e_own">${opts(st.ownerships,c.ownership)}</select></label></div>
+  <div class="grid2"><label>State / Province<input id="e_state" list="dl_es" value="${esc(c.state)}"></label><label>City<input id="e_city" value="${esc(c.city)}"></label></div>
+  <datalist id="dl_es">${uniq(S.companies.map(x=>x.state)).map(x=>`<option>${esc(x)}`).join('')}</datalist>
+  <div class="grid3"><label>Stage<select id="e_stage">${opts(STAGES,c.stage)}</select></label><label>Deal value (RMB)<input type="number" id="e_val" value="${c.value||''}"></label><label>Next follow-up date<input type="date" id="e_next" value="${c.nextDate||''}"></label></div>
+  <label>Next step<input id="e_step" value="${esc(c.nextStep||'')}"></label>
+  <div class="mf"><button class="btn danger" style="margin-right:auto" onclick="deleteCompany(${id})">Delete company</button><button class="btn" onclick="closeModal()">Cancel</button><button class="btn p" onclick="saveCompany(${id})">Save changes</button></div>`,true)}
+function saveCompany(id){const c=co(id),v=k=>($('#'+k).value||'').trim(),name=v('e_name');if(!name)return toast('Company name cannot be empty');
+  if(S.companies.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))return toast('Another company already has this name');
+  if(!v('e_state')||!v('e_city'))return toast('State and city are needed for the state-wise reports');
+  Object.assign(c,{name,industry:v('e_ind'),sector:v('e_sec'),ownership:v('e_own'),state:v('e_state'),city:v('e_city'),stage:v('e_stage'),value:+v('e_val')||0,nextDate:v('e_next')||null,nextStep:v('e_step')});
+  save();closeModal();render();openCompany(id);toast('Company updated')}
+function deleteCompany(id){const c=co(id);if(!c)return;const n=cts(id).length,a=acts(id).length;
+  if(!confirm(`Delete “${c.name}” permanently?\n\nThis also removes its ${n} contact(s) and ${a} logged activit${a===1?'y':'ies'}. This cannot be undone.`))return;
+  WIPE_OK=true;S.companies=S.companies.filter(x=>x.id!==id);S.contacts=S.contacts.filter(x=>x.companyId!==id);S.activities=S.activities.filter(x=>x.companyId!==id);
+  save();closeModal();closeDrawer();render();toast('Company deleted')}
+function editContact(pid){const p=ct(pid);if(!p)return;
+  modal(`<h2>Edit person</h2><div class="grid2"><label>Name<input id="p_name" value="${esc(p.name)}"></label><label>Job title<input id="p_title" value="${esc(p.title)}"></label></div>
+  <div class="grid2"><label>Phone<input id="p_phone" value="${esc(p.phone)}"></label><label>Email<input id="p_email" value="${esc(p.email)}"></label></div><label>LinkedIn<input id="p_li" value="${esc(p.linkedin||'')}"></label>
+  <div class="mf"><button class="btn danger" style="margin-right:auto" onclick="deleteContact(${pid})">Delete person</button><button class="btn" onclick="closeModal()">Cancel</button><button class="btn p" onclick="saveContact(${pid})">Save changes</button></div>`)}
+function saveContact(pid){const p=ct(pid),v=k=>($('#'+k).value||'').trim();if(!v('p_name'))return toast('Name cannot be empty');
+  if(cts(p.companyId).some(x=>x.id!==pid&&x.name.toLowerCase()===v('p_name').toLowerCase()))return toast('This company already has a person with that name');
+  Object.assign(p,{name:v('p_name'),title:v('p_title'),phone:v('p_phone'),email:v('p_email'),linkedin:v('p_li')});save();closeModal();render();openCompany(p.companyId);toast('Person updated')}
+function deleteContact(pid){const p=ct(pid);if(!p)return;const n=S.activities.filter(a=>a.contactId===pid).length;
+  if(!confirm(`Delete ${p.name}?${n?`\n\nTheir ${n} logged activit${n===1?'y stays':'ies stay'} in the history without a person name.`:''}`))return;
+  S.activities.forEach(a=>{if(a.contactId===pid)a.contactId=null});const c=co(p.companyId);if(c&&c.lastContact===pid)c.lastContact=null;
+  S.contacts=S.contacts.filter(x=>x.id!==pid);save();closeModal();render();openCompany(p.companyId);toast('Person deleted')}
+function deleteActivity(aid){const a=S.activities.find(x=>x.id===aid);if(!a)return;if(!confirm('Delete this logged activity?\n'+fmtD(a.date)+' · '+a.outcome+'\n\nThe company’s stage, next step and next date are recalculated from the remaining history.'))return;
+  S.activities=S.activities.filter(x=>x.id!==aid);const c=co(a.companyId);
+  if(c){Object.assign(c,{stage:'New',value:0,nextDate:null,nextStep:'',lastTouch:null,lastContact:null,created:null});
+    S.activities.filter(x=>x.companyId===c.id).sort((x,y)=>x.date.localeCompare(y.date)||(x.ts||'').localeCompare(y.ts||'')).forEach(x=>applyAct(S,x))}
+  save();render();if(c)openCompany(c.id);toast('Activity deleted')}
+
+/* ============ PERSONAL BRIEFING + REMINDERS (free, in-browser) ============ */
+const who=()=>{const n=(AUTH&&AUTH.user)||'';return n?n[0].toUpperCase()+n.slice(1):''};
+function briefing(){const sc=scorer(),due=S.companies.filter(c=>isOpen(c)&&c.nextDate&&diff(c.nextDate)<=0),od=due.filter(c=>diff(c.nextDate)<0).length,td=due.length-od;
+  const top=due.map(c=>({c,r:sc(c)})).sort((a,b)=>b.r.score-a.r.score)[0],ms=stats('month').won,mt=S.settings.monthlyTarget,gap=Math.max(0,mt-ms);
+  let t=!due.length?'Nothing is due today — a good day to open new doors: log a few fresh prospects.':`${td?td+' due today':''}${td&&od?' and ':''}${od?od+' overdue':''}. Start with ${top.c.name} (${top.r.why||'priority '+top.r.score}).`;
+  t+=gap?` This month: ${mshort(ms)} of ${mshort(mt)} won, ${mshort(gap)} to go.`:' You have hit this month’s target — well done!';return t}
+const remOn=()=>localStorage.getItem('tr-remind')==='1',remHour=()=>+(localStorage.getItem('tr-remind-h')||9);
+async function enableReminders(){if(!('Notification' in window))return toast('This browser does not support notifications');
+  const p=await Notification.requestPermission();if(p!=='granted')return toast('Notifications were blocked — allow them in the browser’s address-bar settings');
+  localStorage.setItem('tr-remind','1');remindCheck(true);if(location.hash.includes('settings'))render();toast('Reminders on — keep this page open in a pinned tab')}
+function disableReminders(){localStorage.setItem('tr-remind','0');render();toast('Reminders off')}
+function setRemHour(h){localStorage.setItem('tr-remind-h',h);toast('Reminder time set to '+h+':00')}
+function remindCheck(force){if(!S||!remOn()||!('Notification' in window)||Notification.permission!=='granted')return;
+  const key='tr-reminded-'+todayISO();if(!force&&(new Date().getHours()<remHour()||localStorage.getItem(key)))return;
+  const n=S.companies.filter(c=>isOpen(c)&&c.nextDate&&diff(c.nextDate)<=0).length;if(!n&&!force)return;localStorage.setItem(key,'1');
+  try{const x=new Notification('Tianrui follow-ups: '+(n?n+' to contact today':'all clear'),{body:briefing(),icon:'logo.webp',tag:'tianrui-daily'});x.onclick=()=>{window.focus();location.hash='#/today';x.close()}}catch(e){}}
+function updateTitle(){if(!S)return;const n=S.companies.filter(c=>isOpen(c)&&c.nextDate&&diff(c.nextDate)<=0).length;document.title=(n?'('+n+') ':'')+'Tianrui — Follow-up Tracker'}
+setInterval(()=>remindCheck(false),10*60*1000);
 
 /* ============ PIPELINE ============ */
 function vPipe(){return `<h1>Pipeline</h1><p class="sub">Drag a card to move a company to another stage.</p><div class="kan">${STAGES.map(s=>{const L=S.companies.filter(c=>c.stage===s);
@@ -724,6 +806,7 @@ function vSettings(){const st=S.settings;
     <div class="info" style="margin-top:6px">Team ${mshort(st.teamTarget)} × ${st.myShare}% = <b>${mshort(st.annualTarget)} a year</b> for you → <b>${mshort(st.monthlyTarget)} a month</b>.</div><div class="grid2" style="max-width:460px"><label>Conversations that become a quotation (%)<input type="number" value="${Math.round(st.quoteRate*100)}" onchange="S.settings.quoteRate=+this.value/100;save()"></label><label>Quotations that become a win (%)<input type="number" value="${Math.round(st.winRate*100)}" onchange="S.settings.winRate=+this.value/100;save()"></label></div></div>
   <div class="card tw" style="margin-top:14px"><h3>Auto follow-up rules <small>when you pick an outcome, the next date and stage fill in automatically</small></h3>
    <table><tr><th>Outcome</th><th>Follow up in (days)</th><th>Sets stage</th></tr>${st.outcomes.map((o,i)=>`<tr><td>${esc(o.name)}</td><td><input type="number" style="width:90px" value="${o.days}" onchange="S.settings.outcomes[${i}].days=+this.value;save()"></td><td><span class="pill s-${cls(o.stage)}">${o.stage}</span></td></tr>`).join('')}</table></div>
+  <div class="card" style="margin-top:14px"><h3>Reminders <small>this laptop only</small></h3>${'Notification' in window?(remOn()&&Notification.permission==='granted'?`<p class="hint" style="margin:0 0 10px">Desktop reminders are <b style="color:var(--green)">on</b>. Each morning you get a pop-up with who to contact. Works while this page is open (pin the tab), and the tab title shows the number of follow-ups due.</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="margin:0">Remind me at <select onchange="setRemHour(this.value)">${[7,8,9,10,11,12,14,16].map(h=>`<option value="${h}" ${h===remHour()?'selected':''}>${h}:00</option>`).join('')}</select></label><button class="btn" onclick="remindCheck(true)">Send a test now</button><button class="btn" onclick="disableReminders()">Turn off</button></div>`:`<p class="hint" style="margin:0 0 10px">Get a pop-up each morning listing who to contact. Free, no account needed. Works while this page is open in a (pinned) tab.</p><button class="btn p" onclick="enableReminders()">Turn on desktop reminders</button>`):'<p class="hint">This browser does not support notifications.</p>'}</div>
   <div class="card" style="margin-top:14px"><h3>AI assistant <small>phase 2 — free tier (Gemini / Groq) via a private function, so no key sits in the page</small></h3><div class="hint">Planned: tidy messy call notes · suggest next step · draft follow-up email in your tone (English / 中文) · weekly “who to prioritise” summary. The buttons in this prototype use simple rules to show the flow.</div></div>
   <div class="card" style="margin-top:14px"><h3>Data</h3><p class="hint" style="margin:0 0 10px">${MODE==='server'?'Everything you enter is stored in the database file <b>data/tracker.db</b> on this computer, with a full change history. A backup copy is made automatically every day in <b>data/backups</b>.':MODE==='cloud'?'Everything you enter is saved instantly to your private online database (Supabase) and is available on any laptop after you sign in. Press the Excel button at the top for the complete workbook, with one sheet per state.':'Preview mode — not connected to the database.'}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn p" onclick="openImport()">Import from Excel / CSV</button>${MODE==='cloud'?' <button class="btn" onclick="logout()">Sign out</button>':''}${MODE==='server'?'<button class="btn" onclick="showAudit()">View change history</button>':''}<button class="btn" onclick="download('tracker-backup.json',JSON.stringify(S),'application/json')">Backup (JSON)</button><label class="btn" style="margin:0;cursor:pointer">Restore<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label><button class="btn danger" onclick="if(confirm('Replace ALL current data with demo sample data?')){WIPE_OK=true;S=seed();save();render()}">Load demo data</button><button class="btn danger" onclick="if(confirm('Delete ALL customer data and start empty? (The change history keeps a record.)')){WIPE_OK=true;const st=S.settings;S=emptyState();S.settings=st;save();render()}">Start empty</button></div></div>`}
 function addItem(k){const i=$('#add_'+k),v=i.value.trim();if(!v)return;if(S.settings[k].includes(v))return toast('Already exists');S.settings[k].push(v);save();render();toast('Added “'+v+'”')}
@@ -874,7 +957,7 @@ function openLog(o={}){o=o||{};const c=o.companyId?co(o.companyId):null;let p=o.
   onLogCo(true);onOutcome();
   if(c&&!p&&o.contactId!==-1&&c.lastContact){const lp=ct(c.lastContact);if(lp){$('#f_contact').value=lp.name;onLogCt()}}
   if(o.contactId>0)onLogCt();
-  setTimeout(()=>$((c?(o.contactId===-1?'#f_contact':'#f_notes'):'#f_company')).focus(),30)}
+  setTimeout(()=>{const e=$((c?(o.contactId===-1?'#f_contact':'#f_notes'):'#f_company'));if(e)e.focus()},30)}
 function onLogCo(init){const v=$('#f_company').value.trim().toLowerCase();const c=S.companies.find(x=>x.name.toLowerCase()===v);
   LOGSTATE.companyId=c?c.id:null;$('#newco').style.display=c||!v?'none':'block';
   $('#coinfo').innerHTML=c?`✓ Existing company · ${esc(c.industry)} · ${esc(c.sector)} · ${esc(c.city)}, ${esc(c.state)} · ${cts(c.id).length} people on file`:v?'New company — fill in the details below':'Start typing; existing companies are suggested so you never create duplicates.';
@@ -921,6 +1004,7 @@ applyTheme();
 document.addEventListener('keydown',e=>{const t=e.target.tagName;if(e.key==='Escape'){closeModal();closeDrawer()}
   if(['INPUT','TEXTAREA','SELECT'].includes(t))return;if(e.key==='n'||e.key==='N'){e.preventDefault();openLog()}if(e.key==='/'){e.preventDefault();$('#gq').focus()}});
 $('#gq').addEventListener('keydown',e=>{if(e.key==='Enter'){F={q:e.target.value};e.target.value='';go('companies')}});
+{const _render=render;render=function(){_render();updateTitle();remindCheck(false)}}
 boot();
 </script>
 </body>
