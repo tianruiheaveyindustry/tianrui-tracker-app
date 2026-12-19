@@ -972,7 +972,7 @@ function onOutcome(){const r=S.settings.outcomes.find(x=>x.name===$('#f_out').va
 function setNext(n){LOGSTATE.touched=true;$('#f_next').value=addD(n,$('#f_date').value||todayISO())}
 /* ---- AI polish (Gemini via private Supabase function; key never in this page) ---- */
 let AI_BUSY=false;
-async function aiCall(payload){await ensureAuth();const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
+async function aiCall(payload,ms){await ensureAuth();const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||30000);
   try{const r=await fetch(CL.url+'/functions/v1/polish-notes',{method:'POST',signal:ctl.signal,headers:{apikey:CL.key,Authorization:'Bearer '+AUTH.access_token,'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('AI error '+r.status));return j}
   catch(e){if(e.name==='AbortError')throw new Error('AI took too long');throw e}finally{clearTimeout(to)}}
@@ -980,8 +980,9 @@ function aiCtx(){const g=id=>{const e=$('#'+id);return e?e.value.trim():''};cons
   return{text:g('f_notes'),company:g('f_company'),outcome:g('f_out'),channel:ch?ch.value:'',nextStep:g('f_step')}}
 async function aiPolish(silent){const x=aiCtx();if(!x.text||AI_BUSY)return false;AI_BUSY=true;
   const b=$('#aibtn');if(b){b.disabled=true;b.textContent='AI · Polishing…'}
-  try{const j=await aiCall(x);if(!j.notes)throw new Error('Empty answer');
-    LOGSTATE.raw=LOGSTATE.raw||x.text;LOGSTATE.polished=true;$('#f_notes').value=j.notes;
+  try{let j;try{j=await aiCall(x,silent?20000:30000)}catch(e1){if(silent||/not set yet|Sign in|Not allowed/.test(e1.message))throw e1;j=await aiCall(x,30000)}
+    if(!j.notes)throw new Error('Empty answer');
+    LOGSTATE.raw=LOGSTATE.raw||x.text;LOGSTATE.polished=true;$('#f_notes').value=j.notes.replace(/\s+-\s+(?=[A-Z0-9¥])/g,'\n- ').trim();
     if(j.nextStep&&!$('#f_step').value)$('#f_step').value=j.nextStep;
     const u=$('#aiundo');if(u)u.style.display='inline';if(!silent)toast('Notes polished — check and Save');return true}
   catch(e){if(!silent)toast(/not set yet/.test(e.message)?'AI key is not connected yet — using simple tidy':'AI unavailable ('+e.message+') — using simple tidy');
